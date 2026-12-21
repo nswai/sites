@@ -1,0 +1,1059 @@
+<!DOCTYPE html>
+<html lang="uk" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ProSport UA — Магазин спортивних товарів</title>
+    <!-- Підключення Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Підключення шрифту Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <!-- Налаштування теми Tailwind -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            lime: '#A3E635',
+                            limeDark: '#84CC16',
+                            dark: '#0F172A',
+                            darker: '#090D16',
+                            card: '#1E293B',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Кастомні стилі та плавні анімації */
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #F8FAFC;
+            color: #0F172A;
+        }
+        /* Скролбар для кошика */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        /* Анімація появи карток */
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(14px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-up {
+            animation: fadeUp 0.35s ease-out forwards;
+        }
+        /* Анімація Toast-сповіщення */
+        @keyframes slideInRight {
+            from { opacity: 0; transform: translateX(100%); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+        .toast-enter {
+            animation: slideInRight 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        /* Сховати скролбар у горизонтальних фільтрах на мобільному */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+</head>
+<body class="antialiased flex flex-col min-h-screen">
+
+    <!-- ======================== ШАПКА САЙТУ (HEADER) ======================== -->
+    <header class="sticky top-0 z-40 bg-brand-darker/95 backdrop-blur-md text-white border-b border-slate-800 shadow-lg">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16 md:h-20 gap-4">
+                
+                <!-- Логотип -->
+                <a href="#" class="flex items-center gap-2.5 flex-shrink-0 group">
+                    <div class="w-10 h-10 rounded-xl bg-brand-lime flex items-center justify-center text-brand-darker shadow-md shadow-brand-lime/20 group-hover:scale-105 transition-transform">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+                        </svg>
+                    </div>
+                    <div class="leading-none">
+                        <span class="font-black text-xl tracking-tight text-white">PRO<span class="text-brand-lime">SPORT</span></span>
+                        <span class="block text-[10px] font-bold tracking-widest text-slate-400 uppercase mt-0.5">Ukraine</span>
+                    </div>
+                </a>
+
+                <!-- Навігація (Десктоп) -->
+                <nav class="hidden lg:flex items-center gap-6 text-sm font-medium text-slate-300">
+                    <a href="#catalog" class="hover:text-brand-lime transition-colors">Каталог</a>
+                    <a href="#advantages" class="hover:text-brand-lime transition-colors">Переваги</a>
+                    <a href="#delivery" class="hover:text-brand-lime transition-colors">Доставка та оплата</a>
+                    <a href="#contacts" class="hover:text-brand-lime transition-colors">Контакти</a>
+                </nav>
+
+                <!-- Пошук (Десктоп/Планшет) -->
+                <div class="hidden md:flex flex-1 max-w-sm relative">
+                    <input
+                        id="searchInput"
+                        type="text"
+                        placeholder="Пошук товарів (напр. гантелі, кросівки)..."
+                        class="w-full bg-slate-800/80 text-sm text-white placeholder-slate-400 rounded-xl pl-10 pr-4 py-2.5 border border-slate-700 focus:outline-none focus:border-brand-lime focus:ring-1 focus:ring-brand-lime transition-all"
+                    >
+                    <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z"/>
+                    </svg>
+                </div>
+
+                <!-- Кнопка кошика -->
+                <div class="flex items-center gap-3">
+                    <button
+                        id="openCartBtn"
+                        class="relative flex items-center gap-2.5 bg-slate-800 hover:bg-slate-700 border border-slate-700 text-white px-4 py-2.5 rounded-xl font-semibold text-sm transition-all active:scale-95"
+                        aria-label="Відкрити кошик"
+                    >
+                        <svg class="w-5 h-5 text-brand-lime" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/>
+                        </svg>
+                        <span class="hidden sm:inline">Кошик</span>
+                        <span
+                            id="cartCountBadge"
+                            class="inline-flex items-center justify-center min-w-[22px] h-[22px] px-1.5 text-xs font-extrabold rounded-full bg-brand-lime text-brand-darker"
+                        >0</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Мобільний пошук -->
+            <div class="md:hidden pb-3">
+                <div class="relative">
+                    <input
+                        id="searchInputMobile"
+                        type="text"
+                        placeholder="Пошук спортивних товарів..."
+                        class="w-full bg-slate-800/90 text-sm text-white placeholder-slate-400 rounded-xl pl-10 pr-4 py-2.5 border border-slate-700 focus:outline-none focus:border-brand-lime transition-all"
+                    >
+                    <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z"/>
+                    </svg>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- ======================== HERO-БАНЕР ======================== -->
+    <section class="relative bg-brand-darker text-white overflow-hidden">
+        <!-- Декоративне неонове світіння -->
+        <div class="absolute -top-24 -right-24 w-96 h-96 bg-brand-lime/15 rounded-full blur-3xl pointer-events-none"></div>
+        <div class="absolute bottom-0 -left-24 w-80 h-80 bg-blue-500/10 rounded-full blur-3xl pointer-events-none"></div>
+
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 md:py-20 lg:py-24 relative z-10">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+                <div class="lg:col-span-7 space-y-6">
+                    <div class="inline-flex items-center gap-2 bg-slate-800/90 border border-slate-700 px-3.5 py-1.5 rounded-full text-xs font-semibold text-brand-lime tracking-wide uppercase">
+                        <span class="w-2 h-2 rounded-full bg-brand-lime animate-pulse"></span>
+                        Нова колекція 2026 • Знижки до -30%
+                    </div>
+                    <h1 class="text-4xl sm:text-5xl lg:text-6xl font-black tracking-tight leading-[1.08]">
+                        Твоя сила.<br>
+                        Твій <span class="text-brand-lime">результат</span>.
+                    </h1>
+                    <p class="text-slate-300 text-base sm:text-lg max-w-xl leading-relaxed">
+                        Професійне спорядження для фітнесу, бігу, боксу та командного спорту. 
+                        Перевірена якість, гарантія виробника та швидка доставка по всій Україні.
+                    </p>
+                    <div class="flex flex-wrap items-center gap-4 pt-2">
+                        <a href="#catalog" class="inline-flex items-center gap-2 bg-brand-lime hover:bg-brand-limeDark text-brand-darker font-extrabold px-7 py-3.5 rounded-xl shadow-lg shadow-brand-lime/20 transition-all active:scale-95">
+                            Перейти до каталогу
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M17 8l4 4m0 0l-4 4m4-4H3"/>
+                            </svg>
+                        </a>
+                        <a href="#advantages" class="inline-flex items-center gap-2 bg-slate-800 hover:bg-slate-700 border border-slate-700 text-white font-semibold px-6 py-3.5 rounded-xl transition-all">
+                            Чому обирають нас
+                        </a>
+                    </div>
+                    <!-- Статистика -->
+                    <div class="grid grid-cols-3 gap-4 pt-6 border-t border-slate-800 max-w-lg">
+                        <div>
+                            <div class="text-2xl sm:text-3xl font-black text-white">500+</div>
+                            <div class="text-xs text-slate-400">Товарів у наявності</div>
+                        </div>
+                        <div>
+                            <div class="text-2xl sm:text-3xl font-black text-brand-lime">24 год</div>
+                            <div class="text-xs text-slate-400">Швидка відправка</div>
+                        </div>
+                        <div>
+                            <div class="text-2xl sm:text-3xl font-black text-white">4.9/5</div>
+                            <div class="text-xs text-slate-400">Рейтинг клієнтів</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Декоративна спортивна картка справа -->
+                <div class="lg:col-span-5 hidden lg:block">
+                    <div class="relative bg-gradient-to-br from-slate-800 to-slate-900 border border-slate-700/80 rounded-3xl p-8 shadow-2xl">
+                        <div class="flex items-center justify-between mb-6">
+                            <span class="bg-brand-lime/15 text-brand-lime text-xs font-bold px-3 py-1 rounded-full">ХІТ СЕЗОНУ</span>
+                            <span class="text-slate-400 text-xs font-semibold">Артикул: PS-2026</span>
+                        </div>
+                        <div class="h-56 rounded-2xl bg-slate-950/60 border border-slate-800 flex items-center justify-center mb-6">
+                            <!-- Стилізована SVG ілюстрація гантелі -->
+                            <svg class="w-44 h-44 text-brand-lime drop-shadow-[0_0_20px_rgba(163,230,53,0.35)]" viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <rect x="52" y="92" width="96" height="16" rx="8" fill="#E2E8F0"/>
+                                <rect x="34" y="62" width="22" height="76" rx="8" fill="#A3E635"/>
+                                <rect x="18" y="74" width="14" height="52" rx="6" fill="#65A30D"/>
+                                <rect x="144" y="62" width="22" height="76" rx="8" fill="#A3E635"/>
+                                <rect x="168" y="74" width="14" height="52" rx="6" fill="#65A30D"/>
+                                <circle cx="100" cy="100" r="68" stroke="#A3E635" stroke-opacity="0.18" stroke-width="2" stroke-dasharray="8 8"/>
+                            </svg>
+                        </div>
+                        <div class="flex items-end justify-between">
+                            <div>
+                                <div class="text-lg font-bold text-white">Набір для домашніх тренувань</div>
+                                <div class="text-sm text-slate-400 mt-0.5">Знижка 25% при замовленні сьогодні</div>
+                            </div>
+                            <div class="text-right">
+                                <div class="text-xs text-slate-500 line-through">3 200 ₴</div>
+                                <div class="text-2xl font-black text-brand-lime">2 400 ₴</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ======================== ПЕРЕВАГИ ======================== -->
+    <section id="advantages" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-6 relative z-20 w-full">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="bg-white rounded-2xl p-5 shadow-md border border-slate-100 flex items-center gap-4">
+                <div class="w-12 h-12 rounded-xl bg-lime-100 text-lime-700 flex items-center justify-center flex-shrink-0">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                </div>
+                <div>
+                    <h3 class="font-bold text-sm text-slate-900">Оригінальна якість</h3>
+                    <p class="text-xs text-slate-500 mt-0.5">Гарантія від 12 місяців</p>
+                </div>
+            </div>
+            <div class="bg-white rounded-2xl p-5 shadow-md border border-slate-100 flex items-center gap-4">
+                <div class="w-12 h-12 rounded-xl bg-blue-100 text-blue-700 flex items-center justify-center flex-shrink-0">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+                </div>
+                <div>
+                    <h3 class="font-bold text-sm text-slate-900">Швидка доставка</h3>
+                    <p class="text-xs text-slate-500 mt-0.5">Нова Пошта та Укрпошта</p>
+                </div>
+            </div>
+            <div class="bg-white rounded-2xl p-5 shadow-md border border-slate-100 flex items-center gap-4">
+                <div class="w-12 h-12 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center flex-shrink-0">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"/></svg>
+                </div>
+                <div>
+                    <h3 class="font-bold text-sm text-slate-900">Зручна оплата</h3>
+                    <p class="text-xs text-slate-500 mt-0.5">Карткою або при отриманні</p>
+                </div>
+            </div>
+            <div class="bg-white rounded-2xl p-5 shadow-md border border-slate-100 flex items-center gap-4">
+                <div class="w-12 h-12 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center flex-shrink-0">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+                </div>
+                <div>
+                    <h3 class="font-bold text-sm text-slate-900">Легке повернення</h3>
+                    <p class="text-xs text-slate-500 mt-0.5">Обмін протягом 14 днів</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ======================== КАТАЛОГ ТОВАРІВ ======================== -->
+    <main id="catalog" class="flex-1 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 md:py-16 w-full">
+        
+        <!-- Заголовок і панель сортування -->
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
+            <div>
+                <h2 class="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">Каталог товарів</h2>
+                <p id="resultsCount" class="text-sm text-slate-500 mt-1">Показано 10 товарів</p>
+            </div>
+            <div class="flex items-center gap-3">
+                <label for="sortSelect" class="text-sm font-medium text-slate-600 whitespace-nowrap">Сортування:</label>
+                <select
+                    id="sortSelect"
+                    class="bg-white border border-slate-200 rounded-xl px-4 py-2.5 text-sm font-medium text-slate-800 shadow-sm focus:outline-none focus:border-brand-dark focus:ring-1 focus:ring-brand-dark cursor-pointer"
+                >
+                    <option value="popular">За популярністю</option>
+                    <option value="price-asc">Від дешевших до дорожчих</option>
+                    <option value="price-desc">Від дорожчих до дешевших</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- Категорії (кнопки-фільтри) -->
+        <div id="categoryFilters" class="flex items-center gap-2.5 overflow-x-auto no-scrollbar pb-4 mb-6">
+            <!-- Кнопки генеруються через JS -->
+        </div>
+
+        <!-- Сітка товарів -->
+        <div id="productsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+            <!-- Картки товарів генеруються через JS -->
+        </div>
+
+        <!-- Порожній стан пошуку -->
+        <div id="emptyState" class="hidden text-center py-20 bg-white rounded-3xl border border-slate-200/80 shadow-sm">
+            <div class="text-5xl mb-4">🔍</div>
+            <h3 class="text-xl font-bold text-slate-900">Нічого не знайдено</h3>
+            <p class="text-slate-500 text-sm mt-2 max-w-md mx-auto">Спробуйте змінити пошуковий запит або оберіть іншу категорію товарів.</p>
+            <button id="resetFiltersBtn" class="mt-6 bg-brand-dark hover:bg-slate-800 text-white font-semibold px-6 py-2.5 rounded-xl text-sm transition-colors">
+                Скинути фільтри
+            </button>
+        </div>
+    </main>
+
+    <!-- ======================== ФУТЕР ======================== -->
+    <footer id="contacts" class="bg-brand-darker text-slate-300 border-t border-slate-800 mt-auto">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 md:py-16">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10">
+                <!-- Про бренд -->
+                <div class="space-y-4">
+                    <div class="flex items-center gap-2.5">
+                        <div class="w-9 h-9 rounded-xl bg-brand-lime flex items-center justify-center text-brand-darker">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+                            </svg>
+                        </div>
+                        <span class="font-black text-xl tracking-tight text-white">PRO<span class="text-brand-lime">SPORT</span> UA</span>
+                    </div>
+                    <p class="text-sm text-slate-400 leading-relaxed">
+                        Ваш надійний інтернет-магазин спортивного інвентарю, екіпірування та аксесуарів для щоденних перемог.
+                    </p>
+                </div>
+
+                <!-- Доставка і оплата -->
+                <div id="delivery">
+                    <h4 class="text-white font-bold text-sm uppercase tracking-wider mb-4">Доставка і оплата</h4>
+                    <ul class="space-y-2.5 text-sm text-slate-400">
+                        <li>• Нова Пошта (відділення, поштомат, кур'єр)</li>
+                        <li>• Укрпошта Стандарт та Експрес</li>
+                        <li>• Самовивіз у м. Полтава та м. Київ</li>
+                        <li>• Оплата карткою Visa / MasterCard</li>
+                        <li>• Післяплата при отриманні</li>
+                    </ul>
+                </div>
+
+                <!-- Графік роботи -->
+                <div>
+                    <h4 class="text-white font-bold text-sm uppercase tracking-wider mb-4">Графік роботи</h4>
+                    <ul class="space-y-2.5 text-sm text-slate-400">
+                        <li class="flex justify-between max-w-[210px]"><span>Пн – Пт:</span><span class="text-white font-medium">09:00 – 20:00</span></li>
+                        <li class="flex justify-between max-w-[210px]"><span>Субота:</span><span class="text-white font-medium">10:00 – 18:00</span></li>
+                        <li class="flex justify-between max-w-[210px]"><span>Неділя:</span><span class="text-white font-medium">10:00 – 16:00</span></li>
+                        <li class="text-brand-lime text-xs pt-1">Онлайн-замовлення приймаються 24/7</li>
+                    </ul>
+                </div>
+
+                <!-- Контакти -->
+                <div>
+                    <h4 class="text-white font-bold text-sm uppercase tracking-wider mb-4">Контакти</h4>
+                    <ul class="space-y-2.5 text-sm text-slate-400">
+                        <li>📞 <a href="tel:+380671234567" class="hover:text-brand-lime transition-colors">+38 (067) 123-45-67</a></li>
+                        <li>✉️ <a href="mailto:support@prosport.ua" class="hover:text-brand-lime transition-colors">support@prosport.ua</a></li>
+                        <li>📍 м. Полтава, вул. Соборності, 28</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="border-t border-slate-800 mt-10 pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
+                <p>© 2026 ProSport UA. Усі права захищено.</p>
+                <p>Створено для активного життя ⚡</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ======================== БОКОВА ПАНЕЛЬ КОШИКА ======================== -->
+    <div id="cartOverlay" class="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm hidden opacity-0 transition-opacity duration-300"></div>
+
+    <aside
+        id="cartDrawer"
+        class="fixed top-0 right-0 z-50 h-full w-full max-w-md bg-white shadow-2xl transform translate-x-full transition-transform duration-300 ease-out flex flex-col"
+        aria-label="Кошик покупок"
+    >
+        <!-- Шапка кошика -->
+        <div class="flex items-center justify-between px-6 py-5 border-b border-slate-200 bg-slate-50">
+            <div class="flex items-center gap-2.5">
+                <h2 class="text-lg font-extrabold text-slate-900">Ваш кошик</h2>
+                <span id="drawerCartCount" class="text-xs font-bold bg-brand-dark text-brand-lime px-2.5 py-0.5 rounded-full">0 шт.</span>
+            </div>
+            <button id="closeCartBtn" class="p-2 rounded-xl text-slate-500 hover:bg-slate-200 hover:text-slate-900 transition-colors" aria-label="Закрити кошик">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                </svg>
+            </button>
+        </div>
+
+        <!-- Вміст кошика (список товарів) -->
+        <div id="cartItemsContainer" class="flex-1 overflow-y-auto px-6 py-4 space-y-4">
+            <!-- Товари рендеряться через JS -->
+        </div>
+
+        <!-- Підсумок та форма замовлення -->
+        <div id="cartFooter" class="border-t border-slate-200 bg-slate-50 px-6 py-5 space-y-4">
+            <div class="flex items-center justify-between">
+                <span class="text-sm font-medium text-slate-600">Разом до сплати:</span>
+                <span id="cartTotalPrice" class="text-2xl font-black text-slate-900">0 ₴</span>
+            </div>
+
+            <!-- Форма швидкого оформлення -->
+            <form id="checkoutForm" class="space-y-3 pt-2 border-t border-slate-200">
+                <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-500">Швидке оформлення замовлення</h3>
+                <div class="grid grid-cols-1 gap-2.5">
+                    <input
+                        id="customerName"
+                        type="text"
+                        required
+                        placeholder="Ваше ім'я та прізвище"
+                        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-brand-dark focus:ring-1 focus:ring-brand-dark bg-white"
+                    >
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                        <input
+                            id="customerPhone"
+                            type="tel"
+                            required
+                            placeholder="+380 XX XXX XX XX"
+                            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-brand-dark focus:ring-1 focus:ring-brand-dark bg-white"
+                        >
+                        <input
+                            id="customerCity"
+                            type="text"
+                            required
+                            placeholder="Місто"
+                            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-brand-dark focus:ring-1 focus:ring-brand-dark bg-white"
+                        >
+                    </div>
+                    <select
+                        id="deliveryMethod"
+                        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-brand-dark focus:ring-1 focus:ring-brand-dark bg-white"
+                    >
+                        <option value="Нова Пошта">Нова Пошта</option>
+                        <option value="Укрпошта">Укрпошта</option>
+                        <option value="Самовивіз">Самовивіз</option>
+                    </select>
+                </div>
+                <button
+                    type="submit"
+                    class="w-full bg-brand-lime hover:bg-brand-limeDark text-brand-darker font-extrabold py-3.5 rounded-xl shadow-md transition-all active:scale-[0.98]"
+                >
+                    Оформити замовлення
+                </button>
+            </form>
+        </div>
+    </aside>
+
+    <!-- ======================== МОДАЛЬНЕ ВІКНО УСПІШНОГО ЗАМОВЛЕННЯ ======================== -->
+    <div id="orderSuccessModal" class="fixed inset-0 z-[60] bg-slate-950/70 backdrop-blur-sm hidden items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-8 text-center shadow-2xl animate-fade-up">
+            <div class="w-16 h-16 rounded-full bg-lime-100 text-lime-600 flex items-center justify-center mx-auto mb-5">
+                <svg class="w-9 h-9" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
+                </svg>
+            </div>
+            <h3 class="text-2xl font-black text-slate-900">Замовлення прийнято!</h3>
+            <p id="orderSuccessDetails" class="text-sm text-slate-600 mt-3 leading-relaxed"></p>
+            <button
+                id="closeOrderModalBtn"
+                class="mt-6 w-full bg-brand-dark hover:bg-slate-800 text-white font-bold py-3 rounded-xl transition-colors"
+            >
+                Повернутися до покупок
+            </button>
+        </div>
+    </div>
+
+    <!-- ======================== КОНТЕЙНЕР ДЛЯ TOAST-СПОВІЩЕНЬ ======================== -->
+    <div id="toastContainer" class="fixed bottom-5 right-5 z-[70] flex flex-col gap-2.5 pointer-events-none"></div>
+
+    <!-- ======================== ЛОГІКА ДОДАТКУ (JS) ======================== -->
+    <script>
+        /**
+         * База даних товарів інтернет-магазину ProSport UA
+         */
+        const PRODUCTS = [
+            {
+                id: 1,
+                name: 'Гантелі розбірні NeoGrip 2×15 кг',
+                category: 'Фітнес',
+                price: 2450,
+                oldPrice: 2890,
+                rating: 4.9,
+                popularity: 98,
+                badge: 'Хіт',
+                emoji: '🏋️',
+                bgGradient: 'from-slate-800 to-slate-900',
+                description: 'Зручний прогумований гриф та захищені диски для безпечних домашніх тренувань.'
+            },
+            {
+                id: 2,
+                name: 'Боксерські рукавиці ProFight 12 oz',
+                category: 'Бокс та єдиноборства',
+                price: 1890,
+                oldPrice: null,
+                rating: 4.8,
+                popularity: 94,
+                badge: 'Топ якість',
+                emoji: '🥊',
+                bgGradient: 'from-red-900 to-slate-900',
+                description: 'Натуральна шкіра, багатошарова піна та надійна фіксація зап’ястя липучкою.'
+            },
+            {
+                id: 3,
+                name: 'Кросівки для бігу AeroRun Pro',
+                category: 'Біг',
+                price: 3690,
+                oldPrice: 4400,
+                rating: 4.9,
+                popularity: 99,
+                badge: '-16%',
+                emoji: '👟',
+                bgGradient: 'from-blue-900 to-slate-900',
+                description: 'Дихаюча сітка та амортизуюча підошва для марафонів і щоденних пробіжок.'
+            },
+            {
+                id: 4,
+                name: 'Футбольний м’яч MatchBall FIFA Quality',
+                category: 'Футбол',
+                price: 1450,
+                oldPrice: null,
+                rating: 4.7,
+                popularity: 88,
+                badge: null,
+                emoji: '⚽',
+                bgGradient: 'from-emerald-900 to-slate-900',
+                description: 'Термосклеєні панелі, ідеальна сферичність та зносостійке покриття.'
+            },
+            {
+                id: 5,
+                name: 'Килимок для фітнесу та йоги TPE 8 мм',
+                category: 'Фітнес',
+                price: 890,
+                oldPrice: 1100,
+                rating: 4.8,
+                popularity: 91,
+                badge: 'Знижка',
+                emoji: '🧘',
+                bgGradient: 'from-teal-900 to-slate-900',
+                description: 'Нековзка поверхня, гіпоалергенний матеріал та ремінець для перенесення.'
+            },
+            {
+                id: 6,
+                name: 'Пляшка спортивна HydraFlow 1 л',
+                category: 'Аксесуари',
+                price: 420,
+                oldPrice: null,
+                rating: 4.6,
+                popularity: 85,
+                badge: null,
+                emoji: '🧴',
+                bgGradient: 'from-cyan-900 to-slate-900',
+                description: 'Безпечний тритан без BPA, герметична кришка та шкала контролю води.'
+            },
+            {
+                id: 7,
+                name: 'Шкіряна скакалка SpeedRope Pro',
+                category: 'Бокс та єдиноборства',
+                price: 680,
+                oldPrice: null,
+                rating: 4.8,
+                popularity: 87,
+                badge: null,
+                emoji: '⚡',
+                bgGradient: 'from-amber-900 to-slate-900',
+                description: 'Швидкісні підшипники у ручках та регульована довжина для кардіотренувань.'
+            },
+            {
+                id: 8,
+                name: 'Фітнес-резинки LoopBands (набір 5 шт)',
+                category: 'Фітнес',
+                price: 560,
+                oldPrice: 700,
+                rating: 4.9,
+                popularity: 96,
+                badge: 'Вибір клієнтів',
+                emoji: '💪',
+                bgGradient: 'from-lime-900 to-slate-900',
+                description: 'Різні рівні опору від легкого до екстраважкого + чохол для зберігання.'
+            },
+            {
+                id: 9,
+                name: 'Поясна сумка для бігу RunnerBelt',
+                category: 'Біг',
+                price: 490,
+                oldPrice: null,
+                rating: 4.7,
+                popularity: 82,
+                badge: null,
+                emoji: '🏃',
+                bgGradient: 'from-indigo-900 to-slate-900',
+                description: 'Вологозахищена кишеня для смартфона, ключів і отвір для навушників.'
+            },
+            {
+                id: 10,
+                name: 'Сумка спортивна ActiveBag 45 л',
+                category: 'Аксесуари',
+                price: 1290,
+                oldPrice: 1550,
+                rating: 4.8,
+                popularity: 90,
+                badge: 'Новинка',
+                emoji: '🎒',
+                bgGradient: 'from-slate-700 to-slate-900',
+                description: 'Окремий вентильований відсік для взуття та посилене водонепроникне дно.'
+            }
+        ];
+
+        const CATEGORIES = [
+            'Всі товари',
+            'Фітнес',
+            'Бокс та єдиноборства',
+            'Біг',
+            'Футбол',
+            'Аксесуари'
+        ];
+
+        // Стан додатку
+        let activeCategory = 'Всі товари';
+        let searchQuery = '';
+        let sortBy = 'popular';
+        let cart = loadCart();
+
+        // DOM елементи
+        const productsGrid = document.getElementById('productsGrid');
+        const categoryFilters = document.getElementById('categoryFilters');
+        const sortSelect = document.getElementById('sortSelect');
+        const searchInput = document.getElementById('searchInput');
+        const searchInputMobile = document.getElementById('searchInputMobile');
+        const resultsCount = document.getElementById('resultsCount');
+        const emptyState = document.getElementById('emptyState');
+        const resetFiltersBtn = document.getElementById('resetFiltersBtn');
+
+        // Кошик DOM
+        const openCartBtn = document.getElementById('openCartBtn');
+        const closeCartBtn = document.getElementById('closeCartBtn');
+        const cartOverlay = document.getElementById('cartOverlay');
+        const cartDrawer = document.getElementById('cartDrawer');
+        const cartItemsContainer = document.getElementById('cartItemsContainer');
+        const cartCountBadge = document.getElementById('cartCountBadge');
+        const drawerCartCount = document.getElementById('drawerCartCount');
+        const cartTotalPrice = document.getElementById('cartTotalPrice');
+        const cartFooter = document.getElementById('cartFooter');
+        const checkoutForm = document.getElementById('checkoutForm');
+
+        // Модальне вікно
+        const orderSuccessModal = document.getElementById('orderSuccessModal');
+        const orderSuccessDetails = document.getElementById('orderSuccessDetails');
+        const closeOrderModalBtn = document.getElementById('closeOrderModalBtn');
+        const toastContainer = document.getElementById('toastContainer');
+
+        /**
+         * Форматування ціни у гривні
+         */
+        function formatPrice(value) {
+            return value.toLocaleString('uk-UA') + ' ₴';
+        }
+
+        /**
+         * Безпечне завантаження кошика з localStorage
+         */
+        function loadCart() {
+            try {
+                const raw = localStorage.getItem('prosport_ua_cart');
+                return raw ? JSON.parse(raw) : [];
+            } catch (error) {
+                console.error('Помилка читання localStorage:', error);
+                return [];
+            }
+        }
+
+        /**
+         * Збереження кошика в localStorage
+         */
+        function saveCart() {
+            try {
+                localStorage.setItem('prosport_ua_cart', JSON.stringify(cart));
+            } catch (error) {
+                console.error('Помилка запису в localStorage:', error);
+            }
+        }
+
+        /**
+         * Показ Toast-сповіщення
+         */
+        function showToast(message) {
+            const toast = document.createElement('div');
+            toast.className = 'toast-enter pointer-events-auto bg-brand-darker text-white text-sm font-medium px-4 py-3 rounded-xl shadow-xl border border-slate-700 flex items-center gap-2.5';
+            toast.innerHTML = `
+                <span class="w-2 h-2 rounded-full bg-brand-lime flex-shrink-0"></span>
+                <span>${message}</span>
+            `;
+            toastContainer.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateX(20px)';
+                toast.style.transition = 'all 0.25s ease';
+                setTimeout(() => toast.remove(), 250);
+            }, 2600);
+        }
+
+        /**
+         * Рендер кнопок категорій
+         */
+        function renderCategories() {
+            categoryFilters.innerHTML = CATEGORIES.map(category => {
+                const isActive = category === activeCategory;
+                return `
+                    <button
+                        type="button"
+                        data-category="${category}"
+                        class="category-btn whitespace-nowrap px-4 py-2 rounded-xl text-sm font-semibold transition-all active:scale-95 border ${
+                            isActive
+                                ? 'bg-brand-dark text-brand-lime border-brand-dark shadow-md'
+                                : 'bg-white text-slate-700 border-slate-200 hover:border-slate-400 hover:bg-slate-50'
+                        }"
+                    >
+                        ${category}
+                    </button>
+                `;
+            }).join('');
+
+            categoryFilters.querySelectorAll('.category-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    activeCategory = btn.dataset.category;
+                    renderCategories();
+                    renderProducts();
+                });
+            });
+        }
+
+        /**
+         * Отримання відфільтрованих і відсортованих товарів
+         */
+        function getFilteredProducts() {
+            let list = PRODUCTS.filter(product => {
+                const matchesCategory = activeCategory === 'Всі товари' || product.category === activeCategory;
+                const q = searchQuery.trim().toLowerCase();
+                const matchesSearch = !q
+                    || product.name.toLowerCase().includes(q)
+                    || product.description.toLowerCase().includes(q)
+                    || product.category.toLowerCase().includes(q);
+                return matchesCategory && matchesSearch;
+            });
+
+            if (sortBy === 'price-asc') {
+                list.sort((a, b) => a.price - b.price);
+            } else if (sortBy === 'price-desc') {
+                list.sort((a, b) => b.price - a.price);
+            } else {
+                list.sort((a, b) => b.popularity - a.popularity);
+            }
+
+            return list;
+        }
+
+        /**
+         * Рендер каталогу товарів
+         */
+        function renderProducts() {
+            const list = getFilteredProducts();
+            resultsCount.textContent = `Показано ${list.length} ${getNoun(list.length, 'товар', 'товари', 'товарів')}`;
+
+            if (list.length === 0) {
+                productsGrid.classList.add('hidden');
+                emptyState.classList.remove('hidden');
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+            productsGrid.classList.remove('hidden');
+
+            productsGrid.innerHTML = list.map((product, index) => `
+                <article
+                    class="animate-fade-up bg-white rounded-2xl border border-slate-200/80 overflow-hidden shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300 flex flex-col"
+                    style="animation-delay: ${Math.min(index * 40, 240)}ms"
+                >
+                    <!-- Візуальний блок картки -->
+                    <div class="relative h-48 bg-gradient-to-br ${product.bgGradient} flex items-center justify-center p-6">
+                        ${product.badge ? `
+                            <span class="absolute top-3 left-3 bg-brand-lime text-brand-darker text-[11px] font-extrabold px-2.5 py-1 rounded-lg uppercase tracking-wide shadow">
+                                ${product.badge}
+                            </span>
+                        ` : ''}
+                        <span class="absolute top-3 right-3 bg-slate-900/70 backdrop-blur text-amber-400 text-xs font-bold px-2.5 py-1 rounded-lg flex items-center gap-1">
+                            ★ <span class="text-white">${product.rating.toFixed(1)}</span>
+                        </span>
+                        <div class="text-7xl select-none drop-shadow-lg transition-transform duration-300 hover:scale-110">
+                            ${product.emoji}
+                        </div>
+                    </div>
+
+                    <!-- Контент картки -->
+                    <div class="p-5 flex-1 flex flex-col">
+                        <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">${product.category}</span>
+                        <h3 class="text-base font-extrabold text-slate-900 mt-1 leading-snug">${product.name}</h3>
+                        <p class="text-xs text-slate-500 mt-2 leading-relaxed flex-1">${product.description}</p>
+
+                        <div class="mt-5 pt-4 border-t border-slate-100 flex items-center justify-between gap-2">
+                            <div>
+                                ${product.oldPrice ? `<div class="text-xs text-slate-400 line-through">${formatPrice(product.oldPrice)}</div>` : ''}
+                                <div class="text-lg font-black text-slate-900">${formatPrice(product.price)}</div>
+                            </div>
+                            <button
+                                type="button"
+                                onclick="addToCart(${product.id})"
+                                class="inline-flex items-center gap-1.5 bg-brand-dark hover:bg-brand-lime hover:text-brand-darker text-white text-xs font-bold px-4 py-2.5 rounded-xl transition-all active:scale-95 shadow-sm"
+                            >
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
+                                </svg>
+                                В кошик
+                            </button>
+                        </div>
+                    </div>
+                </article>
+            `).join('');
+        }
+
+        /**
+         * Відмінювання слів для лічильника
+         */
+        function getNoun(number, one, two, five) {
+            let n = Math.abs(number) % 100;
+            if (n >= 5 && n <= 20) return five;
+            n %= 10;
+            if (n === 1) return one;
+            if (n >= 2 && n <= 4) return two;
+            return five;
+        }
+
+        /**
+         * Додавання товару до кошика
+         */
+        function addToCart(productId) {
+            const product = PRODUCTS.find(p => p.id === productId);
+            if (!product) return;
+
+            const existing = cart.find(item => item.id === productId);
+            if (existing) {
+                existing.qty += 1;
+            } else {
+                cart.push({ id: productId, qty: 1 });
+            }
+
+            saveCart();
+            updateCartUI();
+            showToast(`Додано: ${product.name}`);
+        }
+
+        /**
+         * Зміна кількості товару в кошику
+         */
+        function changeQty(productId, delta) {
+            const item = cart.find(i => i.id === productId);
+            if (!item) return;
+
+            item.qty += delta;
+            if (item.qty <= 0) {
+                cart = cart.filter(i => i.id !== productId);
+            }
+
+            saveCart();
+            updateCartUI();
+        }
+
+        /**
+         * Видалення товару з кошика
+         */
+        function removeFromCart(productId) {
+            cart = cart.filter(i => i.id !== productId);
+            saveCart();
+            updateCartUI();
+        }
+
+        /**
+         * Оновлення інтерфейсу кошика
+         */
+        function updateCartUI() {
+            const totalQty = cart.reduce((sum, item) => sum + item.qty, 0);
+            const totalSum = cart.reduce((sum, item) => {
+                const product = PRODUCTS.find(p => p.id === item.id);
+                return sum + (product ? product.price * item.qty : 0);
+            }, 0);
+
+            cartCountBadge.textContent = totalQty;
+            drawerCartCount.textContent = `${totalQty} шт.`;
+            cartTotalPrice.textContent = formatPrice(totalSum);
+
+            if (cart.length === 0) {
+                cartItemsContainer.innerHTML = `
+                    <div class="h-full flex flex-col items-center justify-center text-center py-12">
+                        <div class="text-5xl mb-4">🛒</div>
+                        <h3 class="text-base font-bold text-slate-900">Кошик порожній</h3>
+                        <p class="text-xs text-slate-500 mt-1 max-w-[220px]">Додайте товари з каталогу, щоб оформити замовлення.</p>
+                    </div>
+                `;
+                cartFooter.classList.add('hidden');
+                return;
+            }
+
+            cartFooter.classList.remove('hidden');
+
+            cartItemsContainer.innerHTML = cart.map(item => {
+                const product = PRODUCTS.find(p => p.id === item.id);
+                if (!product) return '';
+                return `
+                    <div class="flex items-center gap-3.5 bg-slate-50 border border-slate-200/80 p-3 rounded-2xl">
+                        <div class="w-16 h-16 rounded-xl bg-gradient-to-br ${product.bgGradient} flex items-center justify-center text-3xl flex-shrink-0">
+                            ${product.emoji}
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <h4 class="text-sm font-bold text-slate-900 truncate">${product.name}</h4>
+                            <div class="text-xs font-extrabold text-slate-700 mt-0.5">${formatPrice(product.price * item.qty)}</div>
+                            <div class="flex items-center gap-2 mt-2">
+                                <button
+                                    type="button"
+                                    onclick="changeQty(${product.id}, -1)"
+                                    class="w-7 h-7 rounded-lg bg-white border border-slate-300 text-slate-700 font-bold flex items-center justify-center hover:bg-slate-100 active:scale-95"
+                                    aria-label="Зменшити кількість"
+                                >−</button>
+                                <span class="text-xs font-bold w-6 text-center">${item.qty}</span>
+                                <button
+                                    type="button"
+                                    onclick="changeQty(${product.id}, 1)"
+                                    class="w-7 h-7 rounded-lg bg-white border border-slate-300 text-slate-700 font-bold flex items-center justify-center hover:bg-slate-100 active:scale-95"
+                                    aria-label="Збільшити кількість"
+                                >+</button>
+                            </div>
+                        </div>
+                        <button
+                            type="button"
+                            onclick="removeFromCart(${product.id})"
+                            class="p-2 text-slate-400 hover:text-red-500 hover:bg-red-50 rounded-lg transition-colors"
+                            aria-label="Видалити товар"
+                        >
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                            </svg>
+                        </button>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        /**
+         * Відкриття / закриття кошика
+         */
+        function openCart() {
+            cartOverlay.classList.remove('hidden');
+            requestAnimationFrame(() => {
+                cartOverlay.classList.remove('opacity-0');
+                cartDrawer.classList.remove('translate-x-full');
+            });
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeCart() {
+            cartOverlay.classList.add('opacity-0');
+            cartDrawer.classList.add('translate-x-full');
+            setTimeout(() => {
+                cartOverlay.classList.add('hidden');
+            }, 300);
+            document.body.style.overflow = '';
+        }
+
+        // Обробники подій
+        openCartBtn.addEventListener('click', openCart);
+        closeCartBtn.addEventListener('click', closeCart);
+        cartOverlay.addEventListener('click', closeCart);
+
+        sortSelect.addEventListener('change', (e) => {
+            sortBy = e.target.value;
+            renderProducts();
+        });
+
+        function handleSearch(value) {
+            searchQuery = value;
+            if (searchInput.value !== value) searchInput.value = value;
+            if (searchInputMobile.value !== value) searchInputMobile.value = value;
+            renderProducts();
+        }
+
+        searchInput.addEventListener('input', (e) => handleSearch(e.target.value));
+        searchInputMobile.addEventListener('input', (e) => handleSearch(e.target.value));
+
+        resetFiltersBtn.addEventListener('click', () => {
+            activeCategory = 'Всі товари';
+            searchQuery = '';
+            sortBy = 'popular';
+            searchInput.value = '';
+            searchInputMobile.value = '';
+            sortSelect.value = 'popular';
+            renderCategories();
+            renderProducts();
+        });
+
+        // Оформлення замовлення
+        checkoutForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            if (cart.length === 0) return;
+
+            const name = document.getElementById('customerName').value.trim();
+            const phone = document.getElementById('customerPhone').value.trim();
+            const city = document.getElementById('customerCity').value.trim();
+            const delivery = document.getElementById('deliveryMethod').value;
+            const totalSum = cart.reduce((sum, item) => {
+                const product = PRODUCTS.find(p => p.id === item.id);
+                return sum + (product ? product.price * item.qty : 0);
+            }, 0);
+            const orderNumber = Math.floor(100000 + Math.random() * 900000);
+
+            orderSuccessDetails.innerHTML = `
+                Дякуємо, <strong>${name}</strong>!<br>
+                Ваше замовлення <strong>#${orderNumber}</strong> на суму <strong>${formatPrice(totalSum)}</strong> успішно оформлено.<br><br>
+                Доставка: <strong>${delivery}</strong> (${city}).<br>
+                Наш менеджер зателефонує на номер <strong>${phone}</strong> найближчим часом.
+            `;
+
+            // Очищення кошика та форми
+            cart = [];
+            saveCart();
+            updateCartUI();
+            checkoutForm.reset();
+            closeCart();
+
+            // Показ модального вікна
+            orderSuccessModal.classList.remove('hidden');
+            orderSuccessModal.classList.add('flex');
+        });
+
+        closeOrderModalBtn.addEventListener('click', () => {
+            orderSuccessModal.classList.add('hidden');
+            orderSuccessModal.classList.remove('flex');
+        });
+
+        // Ініціалізація при завантаженні сторінки
+        renderCategories();
+        renderProducts();
+        updateCartUI();
+    </script>
+</body>
+</html>
